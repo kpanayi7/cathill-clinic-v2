@@ -1369,3 +1369,7 @@ html.amp-motion .visit-steps li:not(.is-lit) .n { background: #E7D5CB; transform
 .brand-tag { font-size: 8.5px; letter-spacing: 0.09em; line-height: 1.4; text-align: center; }
 .brand-tag > span { display: block; }
 .site-header.is-scrolled .brand-word { height: 34px; }
+
+/* fee tables: sub-notes and group headings (Nov 2026) */
+.price-list li b small { display: block; font-weight: 400; font-size: 0.8rem; line-height: 1.45; margin-top: 3px; color: var(--body); }
+.price-group { font-family: var(--serif); font-size: 1.2rem; color: var(--ink); text-align: center; margin: 34px 0 6px; }
