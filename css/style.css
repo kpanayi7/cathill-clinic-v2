@@ -780,9 +780,9 @@ a.card { text-decoration: none; display: block; }
 
 .faq summary::after { content: "+"; font-family: var(--serif); font-size: 1.3rem; color: var(--coral); flex-shrink: 0; }
 
-.faq details[open] summary::after { content: "–"; }
+.faq details[open]:not(.amp-acc-closing) summary::after { content: "–"; }
 
-.faq details[open] summary { border-bottom: 1px solid var(--line); }
+.faq details[open]:not(.amp-acc-closing) summary { border-bottom: 1px solid var(--line); }
 
 .faq .faq-a { padding: 15px 22px 19px; font-size: 0.9rem; }
 
@@ -1237,8 +1237,10 @@ html.amp-motion .visit-steps li:not(.is-lit) .n { background: #E7D5CB; transform
 /* ---------- v2: FAQs open smoothly (instant where unsupported, or with reduced motion) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   :root { interpolate-size: allow-keywords; }
-  .faq details::details-content { height: 0; overflow: clip; transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 0.35s allow-discrete; }
-  .faq details[open]::details-content { height: auto; }
+  /* the motion kit's accordion (data-motion-accordion) does this in every browser, iPhones
+     included; this CSS version (Chrome only) is the backup when the kit isn't running */
+  html:not(.amp-motion) .faq details::details-content { height: 0; overflow: clip; transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), content-visibility 0.35s allow-discrete; }
+  html:not(.amp-motion) .faq details[open]::details-content { height: auto; }
   .faq summary::after { transition: transform 0.3s ease; }
 }
 .faq summary:hover { color: var(--jade); }
@@ -1373,3 +1375,9 @@ html.amp-motion .visit-steps li:not(.is-lit) .n { background: #E7D5CB; transform
 /* fee tables: sub-notes and group headings (Nov 2026) */
 .price-list li b small { display: block; font-weight: 400; font-size: 0.8rem; line-height: 1.45; margin-top: 3px; color: var(--body); }
 .price-group { font-family: var(--serif); font-size: 1.2rem; color: var(--ink); text-align: center; margin: 34px 0 6px; }
+
+/* ---------- Motion kit 1.4.1 extras (21 Dec 2026) ---------- */
+/* light that follows the mouse across the therapy cards */
+:root { --spotlight: rgba(63, 176, 143, 0.55); }
+/* room for the magnet button to lean (up to 12px) without touching its neighbour; mouse only */
+@media (hover: hover) and (pointer: fine) { .hero .cta-buttons { column-gap: 22px; } }

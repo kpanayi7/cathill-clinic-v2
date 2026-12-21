@@ -1,4 +1,4 @@
-/*! AMP motion kit v1.1.0 · AMP London Group
+/*! AMP motion kit v1.4.1 · AMP London Group
    Start states apply ONLY under html.amp-motion (set by the head snippet, confirmed by
    amp-motion.js). No JS, reduced motion, or a kit that fails to load → everything is
    simply visible. Elements get .is-in when their entrance has finished. */
@@ -19,11 +19,42 @@ html.amp-motion [data-motion="unveil"][data-motion-stagger] > :not(.is-in) {
 }
 
 html.amp-motion [data-motion="lines"]:not(.is-in),
+html.amp-motion [data-motion="letters"]:not(.is-in),
+html.amp-motion [data-motion="focus"]:not(.is-in),
 html.amp-motion [data-motion="draw"]:not(.is-in) { opacity: 0; }
 
-/* CSS transitions on a site's cards would fight the tween; they come back with .is-in */
-html.amp-motion [data-motion]:not(.is-in),
-html.amp-motion [data-motion-stagger] > :not(.is-in) { transition: none !important; }
+/* sequence: a step with no effect of its own rises when its turn comes */
+html.amp-motion [data-motion="sequence"] [data-motion-step]:not([data-motion]):not(.is-in) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* gallery: photos slide in from the side as the row arrives */
+html.amp-motion [data-motion="gallery"]:not(.is-in) > * {
+  opacity: 0;
+  transform: translateX(24px);
+}
+/* the photos are the snap points: while they slide, snapping would drag the row along */
+html.amp-motion [data-motion="gallery"]:not(.is-in) { scroll-snap-type: none; }
+
+/* letters and focus: the split pieces sit inline like the text they came from; while split,
+   screen readers read a plain copy (.amp-sr) instead of letter by letter */
+.amp-word { white-space: nowrap; }
+.amp-sr {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* CSS transitions on a site's cards would fight the tween; they come back with .is-in.
+   nudge, wash and steps hosts never get .is-in and have no start state, so they keep theirs. */
+html.amp-motion [data-motion]:not([data-motion="nudge"]):not([data-motion="wash"]):not([data-motion="steps"]):not(.is-in),
+html.amp-motion [data-motion-stagger] > :not(.is-in),
+html.amp-motion [data-motion-step]:not([data-motion]):not(.is-in),
+html.amp-motion [data-motion="gallery"]:not(.is-in) > * { transition: none !important; }
 
 /* ---------- steps: unlit steps are dimmed, never hidden ---------- */
 
@@ -81,8 +112,83 @@ html.amp-motion [data-motion="steps"] > :not(.is-lit) { opacity: 0.42; }
   to { box-shadow: 0 0 0 16px transparent; }
 }
 
+/* ---------- gallery: a row you swipe, drag or step through ----------
+   Not gated on html.amp-motion: the row scrolls natively without the kit.
+   Sizes via --gallery-item (each photo's width) and --gallery-gap. */
+
+[data-motion="gallery"] {
+  display: flex;
+  gap: var(--gallery-gap, 16px);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gallery-pad, 0px);
+  padding-block-end: 10px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+[data-motion="gallery"] > * {
+  flex: 0 0 var(--gallery-item, min(78%, 320px));
+  scroll-snap-align: start;
+}
+[data-motion="gallery"] img { -webkit-user-drag: none; user-select: none; }
+[data-motion="gallery"]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+[data-motion="gallery"].is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-motion="gallery"] { cursor: grab; }
+}
+.amp-gallery-nav { display: flex; gap: 10px; margin-top: 14px; }
+.amp-gallery-nav[hidden] { display: none; }
+.amp-gallery-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) { .amp-gallery-btn:hover:not([aria-disabled="true"]) { background: rgba(127, 127, 127, 0.12); } }
+.amp-gallery-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.amp-gallery-btn[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+
+/* ---------- magnet: the button leans toward the mouse (JS sets --amp-mx/--amp-my) ----------
+   The magnet owns `translate`: write the site's hover lift with `transform`, not `translate`. */
+.amp-magnet { translate: var(--amp-mx, 0px) var(--amp-my, 0px); }
+
+/* ---------- spotlight: light that follows the mouse across a row of cards ----------
+   One soft glow per card, centred on the mouse (JS sets --amp-sx/--amp-sy). The mask shows
+   it fully on a 1px ring at the card's edge and at 15% inside. Only opacity animates.
+   It sits above the card's own content (photos included); clicks pass through it. */
+.amp-spot { isolation: isolate; }
+.amp-spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(var(--spotlight-size, 260px) circle at var(--amp-sx, -999px) var(--amp-sy, -999px),
+    var(--spotlight, rgba(120, 120, 120, 0.6)), transparent 70%);
+  -webkit-mask: linear-gradient(rgba(0, 0, 0, 0.85) 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(rgba(0, 0, 0, 0.85) 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+[data-motion-spotlight].amp-spot-on > .amp-spot::before { opacity: 1; }
+
 /* ---------- belt and braces ---------- */
+
+/* ---------- accordion: a <details> row is clipped while it glides open or shut ---------- */
+.amp-acc-moving { overflow: hidden; box-sizing: border-box; }
 
 @media (prefers-reduced-motion: reduce) {
   .amp-wash i, .amp-nudge::after { animation: none !important; }
+  .amp-magnet { translate: none !important; }
+  .amp-spot::before { display: none !important; }
 }
