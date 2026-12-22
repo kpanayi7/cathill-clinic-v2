@@ -143,7 +143,7 @@ html.amp-motion .el-steps li:not(.is-lit) .el-n { background: transparent; color
 
 /* James's page: the phone bar reaches James */
 .el-bar .btn-wa { background: #0B69A5; border-color: #0B69A5; }
-.el-bar .btn-outline { color: #0B69A5; border-color: #0B69A5; }
+.el-bar .btn-outline { color: #0B69A5; border-color: transparent; }
 
 /* gentle rhythm now the page background is white */
 .el-elements { background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FB 100%); }

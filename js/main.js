@@ -18,6 +18,22 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // Floating WhatsApp / Call bar (phones): steps aside while the page's own WhatsApp button is on screen,
+  // so there are never two to choose from. Without JS the bar simply shows.
+  var bar = document.querySelector('.mobile-bar');
+  if (bar && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('mobilebar-js');
+    var own = Array.prototype.filter.call(document.querySelectorAll('a.btn-wa'), function (a) { return !a.closest('.mobile-bar, header'); });
+    var header = document.querySelector('header');
+    var seen = new Set();
+    var show = function () { bar.classList.toggle('is-shown', seen.size === 0); };
+    var watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+      show();
+    }, { rootMargin: '-' + (header ? header.offsetHeight : 0) + 'px 0px 0px 0px' });
+    if (own.length) own.forEach(function (a) { watcher.observe(a); }); else show();
+  }
+
   // Brand films: play once, muted, when half on screen; pause off screen; rest on the end card.
   // Reduced motion (or no IntersectionObserver): leave the native controls and never autoplay.
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
